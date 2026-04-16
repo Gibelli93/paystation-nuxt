@@ -17,22 +17,31 @@ export function useTransactions() {
         params: buildQuery(params),
       })
       transactions.value = response.data
-    } catch (e: any) {
-      error.value = e.message ?? 'Erro ao buscar transações'
-    } finally {
+    }
+    catch (e: unknown) {
+      const err = e as { data?: { errors?: Array<{ message: string, extensions?: { code?: string } }> }, message?: string }
+      const directusError = err?.data?.errors?.[0]
+      if (directusError) {
+        error.value = `${directusError.extensions?.code ?? 'ERROR'}: ${directusError.message}`
+      }
+      else {
+        error.value = err?.message ?? 'Erro ao buscar transações'
+      }
+    }
+    finally {
       loading.value = false
     }
   }
 
   function buildQuery(params?: TransactionFilters) {
-    const query: Record<string, any> = {
+    const query: Record<string, unknown> = {
       sort: ['-date_created'],
       limit: 50,
-      fields: ['id', 'amount', 'status', 'payment_type', 'date_created', 'customer_data'],
+      fields: ['id', 'amount', 'status', 'type', 'date_created', 'customer_email', 'customer_data'],
     }
 
     if (params?.status) query['filter[status][_eq]'] = params.status
-    if (params?.search) query['search'] = params.search
+    if (params?.search) query.search = params.search
 
     return query
   }
@@ -45,13 +54,16 @@ export interface Transaction {
   id: string
   amount: number
   status: string
-  payment_type: string
+  /** Tipo do pagamento: 'pix', 'card', 'boleto', etc. */
+  type: string
   date_created: string
+  customer_email: string | null
   customer_data: {
-    name: string
-    email: string
-    document: string
-  }
+    name?: string
+    email?: string
+    document?: string
+    phone?: string
+  } | null
 }
 
 export interface TransactionFilters {

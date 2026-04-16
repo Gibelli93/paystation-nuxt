@@ -11,6 +11,9 @@ export default defineNuxtConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: ['pinia-plugin-persistedstate'],
+    },
   },
 
   // Rotas autenticadas funcionam como SPA

@@ -23,7 +23,20 @@
       <header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-6">
         <slot name="header" />
         <div class="flex items-center gap-4 ml-auto">
-          <span class="text-sm text-gray-500">Admin</span>
+          <div class="text-right leading-tight">
+            <div class="text-sm font-medium text-gray-900">
+              {{ authStore.user?.name ?? '—' }}
+            </div>
+            <div class="text-xs text-gray-500">
+              {{ authStore.user?.role ?? '' }}
+            </div>
+          </div>
+          <button
+            class="text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-md px-3 py-1.5 transition-colors"
+            @click="authStore.logout()"
+          >
+            Sair
+          </button>
         </div>
       </header>
 
@@ -35,6 +48,8 @@
 </template>
 
 <script setup lang="ts">
+const authStore = useAuthStore()
+
 const navItems = [
   { label: 'Transações', to: '/admin/transactions' },
   { label: 'Clientes', to: '/admin/clients' },
